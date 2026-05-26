@@ -186,6 +186,10 @@
       return null;
     }
 
+    if (typeof user.subscriber_id === 'string' && user.subscriber_id.trim()) {
+      return user.subscriber_id.trim();
+    }
+
     if (typeof user.id === 'string' && user.id.trim()) {
       return user.id.trim();
     }
@@ -200,6 +204,10 @@
 
     if (typeof user.user_id === 'number' && Number.isFinite(user.user_id)) {
       return String(user.user_id);
+    }
+
+    if (typeof user.subscriber_id === 'number' && Number.isFinite(user.subscriber_id)) {
+      return String(user.subscriber_id);
     }
 
     return null;
@@ -378,7 +386,7 @@
       }
 
       return {
-        user_id: state.activeView.userId,
+        subscriber_id: state.activeView.userId,
         template_id: state.activeView.templateId,
         session_id: state.sessionId,
         event_type: options.eventType,

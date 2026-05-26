@@ -2,7 +2,7 @@ const db = require('../db');
 
 const RETURNING_COLUMNS = `
   id,
-  user_id,
+  subscriber_id,
   template_id,
   session_id,
   event_type,
@@ -43,7 +43,7 @@ function normalizeMetadata(value) {
 function mapAnalyticsEvent(row) {
   return {
     id: row.id,
-    user_id: row.user_id,
+    subscriber_id: row.subscriber_id,
     template_id: row.template_id,
     session_id: row.session_id,
     event_type: row.event_type,
@@ -55,14 +55,16 @@ function mapAnalyticsEvent(row) {
 }
 
 async function createAnalyticsEvent(payload) {
+  const subscriberId = payload.subscriber_id ?? payload.user_id;
+
   const result = await db.query(
     `INSERT INTO analytics_events
-      (user_id, template_id, session_id, event_type, url, duration_ms, metadata)
+      (subscriber_id, template_id, session_id, event_type, url, duration_ms, metadata)
      VALUES
       ($1, $2, $3, $4, $5, $6, $7::jsonb)
      RETURNING ${RETURNING_COLUMNS}`,
     [
-      normalizeRequiredString(payload.user_id),
+      normalizeRequiredString(subscriberId),
       normalizeNullableUuid(payload.template_id),
       normalizeRequiredString(payload.session_id),
       normalizeRequiredString(payload.event_type),
@@ -76,9 +78,11 @@ async function createAnalyticsEvent(payload) {
 }
 
 async function replaceAnalyticsEvent(id, payload) {
+  const subscriberId = payload.subscriber_id ?? payload.user_id;
+
   const result = await db.query(
     `UPDATE analytics_events
-        SET user_id = $2,
+        SET subscriber_id = $2,
             template_id = $3,
             session_id = $4,
             event_type = $5,
@@ -89,7 +93,7 @@ async function replaceAnalyticsEvent(id, payload) {
       RETURNING ${RETURNING_COLUMNS}`,
     [
       id,
-      normalizeRequiredString(payload.user_id),
+      normalizeRequiredString(subscriberId),
       normalizeNullableUuid(payload.template_id),
       normalizeRequiredString(payload.session_id),
       normalizeRequiredString(payload.event_type),
@@ -106,10 +110,11 @@ async function patchAnalyticsEvent(id, payload) {
   const updates = [];
   const values = [id];
   let parameterIndex = 2;
+  const subscriberId = payload.subscriber_id ?? payload.user_id;
 
-  if (payload.user_id !== undefined) {
-    updates.push(`user_id = $${parameterIndex}`);
-    values.push(normalizeRequiredString(payload.user_id));
+  if (payload.subscriber_id !== undefined || payload.user_id !== undefined) {
+    updates.push(`subscriber_id = $${parameterIndex}`);
+    values.push(normalizeRequiredString(subscriberId));
     parameterIndex += 1;
   }
 

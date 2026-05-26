@@ -62,7 +62,7 @@ Response:
 curl -i -X POST http://localhost:3000/analytics/event \
   -H "Content-Type: application/json" \
   -d '{
-    "user_id": "123",
+    "subscriber_id": "123",
     "template_id": "550e8400-e29b-41d4-a716-446655440000",
     "session_id": "abc-session-id",
     "event_type": "page_engagement",
@@ -82,7 +82,7 @@ Successful requests return `204 No Content`.
 curl -i -X PUT http://localhost:3000/analytics/event/1 \
   -H "Content-Type: application/json" \
   -d '{
-    "user_id": "123",
+    "subscriber_id": "123",
     "template_id": "550e8400-e29b-41d4-a716-446655440000",
     "session_id": "updated-session-id",
     "event_type": "page_engagement",
@@ -114,7 +114,7 @@ Expected payload sent to the analytics API:
 
 ```json
 {
-  "user_id": "user-123",
+  "subscriber_id": "subscriber-123",
   "template_id": "550e8400-e29b-41d4-a716-446655440000",
   "session_id": "browser-session-id",
   "event_type": "template_page_duration",
@@ -144,7 +144,7 @@ Example integration on `https://www.folioo.in/`:
 
 Integration notes:
 - By default, the tracker only runs when `localStorage.access_token` exists and contains a JWT `sub`
-- By default, the tracker uses JWT `sub` as `user_id` and JWT `sid` as `session_id` when available
+- By default, the tracker uses JWT `sub` as `subscriber_id` and JWT `sid` as `session_id` when available
 - By default, the tracker extracts the template UUID from meta tags like `og:image` or `twitter:image`
 - By default, the tracker does not send cross-origin cookies or credentials with analytics requests
 - The API accepts both `application/json` and `text/plain` JSON bodies for better unload/beacon compatibility

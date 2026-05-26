@@ -1,4 +1,5 @@
 const ALLOWED_FIELDS = new Set([
+  'subscriber_id',
   'user_id',
   'template_id',
   'session_id',
@@ -21,6 +22,7 @@ function isPlainObject(value) {
 
 function validateAnalyticsEventPayload(body, { requireAllFields, allowPartial }) {
   const payload = body || {};
+  const subscriber_id = payload.subscriber_id ?? payload.user_id;
   const { user_id, template_id, session_id, event_type, url, duration_ms, metadata } = payload;
   const errors = [];
   const providedFields = Object.keys(payload);
@@ -34,9 +36,13 @@ function validateAnalyticsEventPayload(body, { requireAllFields, allowPartial })
     errors.push(`Unknown field(s): ${unknownFields.join(', ')}`);
   }
 
-  if (requireAllFields || user_id !== undefined) {
-    if (!isNonEmptyString(user_id)) {
-      errors.push('user_id is required and must be a non-empty string');
+  if (payload.subscriber_id !== undefined && payload.user_id !== undefined) {
+    errors.push('Provide only one of subscriber_id or user_id');
+  }
+
+  if (requireAllFields || subscriber_id !== undefined) {
+    if (!isNonEmptyString(subscriber_id)) {
+      errors.push('subscriber_id is required and must be a non-empty string');
     }
   }
 
