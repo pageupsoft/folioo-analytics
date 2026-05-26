@@ -11,7 +11,18 @@ const app = express();
 const port = process.env.PORT || 3000;
 const corsOrigin = process.env.CORS_ORIGIN;
 
-app.use(helmet());
+function createJsonSyntaxError() {
+  const error = new SyntaxError('Invalid JSON payload');
+  error.body = true;
+  return error;
+}
+
+app.use(
+  helmet({
+    // This API is intentionally called cross-origin by the website frontend.
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  }),
+);
 app.use(
   cors({
     origin(origin, callback) {
@@ -21,6 +32,8 @@ app.use(
 
       return callback(new Error('Not allowed by CORS'));
     },
+    credentials: true,
+    optionsSuccessStatus: 200,
   }),
 );
 app.use(
@@ -31,7 +44,37 @@ app.use(
     legacyHeaders: false,
   }),
 );
-app.use(express.json({ limit: '25kb' }));
+app.use(
+  express.json({
+    limit: '25kb',
+    type: ['application/json', 'application/*+json'],
+  }),
+);
+app.use(
+  express.text({
+    limit: '25kb',
+    type: ['text/plain'],
+  }),
+);
+app.use((req, res, next) => {
+  if (typeof req.body !== 'string') {
+    return next();
+  }
+
+  const trimmedBody = req.body.trim();
+
+  if (!trimmedBody) {
+    req.body = {};
+    return next();
+  }
+
+  try {
+    req.body = JSON.parse(trimmedBody);
+    return next();
+  } catch (error) {
+    return next(createJsonSyntaxError());
+  }
+});
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
